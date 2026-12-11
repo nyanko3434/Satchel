@@ -168,3 +168,4 @@ Not committed. Pick based on what v2 teaches.
 - [x] Create the repository and copy these documents into `docs/`.
 - [x] Write a `CLAUDE.md` for Claude Code that points to these documents and states the "who writes what" split.
 - [ ] Get API keys for Claude and Groq.
+- [ ] Work through the v0 topics in [STUDY_GUIDE.md](STUDY_GUIDE.md) before steps 3, 4, 6 and 7.

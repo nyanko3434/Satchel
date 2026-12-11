@@ -35,7 +35,7 @@ Suggested order: 1 → 2 → 3 → 4 → 5 → 6 → 7. Topics 2 and 3 matter mo
 
 ## 1. Pydantic v2 models
 
-**Why it matters.** `Message` and its blocks (step 3) and the interface events (step 6) are Pydantic models (S-01, A-02). Traces and SQLite sessions will serialise them (A-06, S-08). The format must leave room for images in tool results without being reshaped later (A-09, recorded on the `v2/desktop-interaction-plan` branch).
+**Why it matters.** `Message` and its blocks (step 3) and the interface events (step 6) are Pydantic models (S-01, A-02). Traces and SQLite sessions will serialise them (A-06, S-08). The format must leave room for images in tool results without being reshaped later (A-09).
 
 **Learn**
 
