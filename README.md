@@ -68,6 +68,7 @@ API keys are never written to the config file. `api_key_env` is the name of the 
 - [ROADMAP.md](docs/ROADMAP.md): what each version contains, and v0 progress
 - [DECISIONS.md](docs/DECISIONS.md): the decision log
 - [PROJECT_LOG.md](docs/PROJECT_LOG.md): a dated record of work done
+- [STUDY_GUIDE.md](docs/STUDY_GUIDE.md): what to learn before writing each hand-written part
 
 ## Licence
 

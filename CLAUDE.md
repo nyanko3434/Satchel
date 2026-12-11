@@ -18,6 +18,8 @@ The design docs are the source of truth and should be read before non-trivial wo
 - `docs/DECISIONS.md` — decision log with IDs (A-01, S-02, …) and open questions
 - `docs/PROJECT_LOG.md` — dated log of work done
 
+`docs/STUDY_GUIDE.md` is Nayan's study aid for the hand-written parts (topics, links, exercises, checklists). It is not a source of truth; where it disagrees with the docs above, they win. Keep its references (decision IDs, steps, file paths) current when those change.
+
 ## Standing rules
 
 1. **Keep the docs current.** When a change makes any doc (including this file) out of date, update it in the same piece of work.

@@ -21,6 +21,18 @@ Entry format:
 
 ---
 
+## 2026-12-12 — Study guide for v0
+
+**Version:** v0        **By:** Claude Code
+
+- Wrote `docs/STUDY_GUIDE.md`: seven v0 topics (Pydantic models, provider API differences, streaming, asyncio, ports with `Protocol`, the turn function, the SDKs), each with links, an exercise, self-check questions and a checklist, plus short outlines for v1, v1.5 and v2.
+- Checked every external link on 2026-12-12; the Anthropic, OpenAI and Pydantic docs have moved to new hosts, and the guide uses the new addresses.
+- Linked the guide from `README.md`, `CLAUDE.md` and the "Before starting v0" list in `ROADMAP.md`.
+
+**Decisions:** none.
+**Docs updated:** `STUDY_GUIDE.md` (new), `README.md`, `CLAUDE.md`, `ROADMAP.md`, this file.
+**Follow-ups:** Expand the v1 outline into full topics when v1 starts.
+
 ## 2026-11-24 — Desktop interaction levels added to the plan
 
 **Version:** v2, v3 (planning)        **By:** Nayan (scope and choices), Claude Code (recording it)
