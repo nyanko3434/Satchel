@@ -21,6 +21,18 @@ Entry format:
 
 ---
 
+## 2026-12-12 — Merging pull requests on request
+
+**Version:** v0        **By:** Nayan (rule), Claude Code (recording it)
+
+- Logged the GitHub CLI in on the development machine, so Claude Code can open and merge pull requests.
+- Set the rule that Claude Code does so only when asked, one pull request at a time, after CI passes, with rebase as the default method.
+- First merges done this way, on request: the desktop interaction plan (#1), the study guide (#2) and this rule (#3).
+
+**Decisions:** P-09 added; P-08 refined by it.
+**Docs updated:** `DECISIONS.md`, `CLAUDE.md` (rule 7), this file.
+**Follow-ups:** protect `main` on GitHub (require a pull request and passing CI); it has no protection yet.
+
 ## 2026-12-12 — Study guide for v0
 
 **Version:** v0        **By:** Claude Code
