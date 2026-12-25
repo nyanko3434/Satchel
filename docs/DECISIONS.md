@@ -26,7 +26,7 @@ Status values: **Decided** (agreed), **Proposed** (recommended, not yet confirme
 | A-01 | **Ports and adapters.** The core depends only on interfaces. | Low coupling; every edge is replaceable and testable. | Decided |
 | A-02 | The interface is separate from the core and consumes a stream of **events**. | A different front end can be added without touching the core. | Decided |
 | A-03 | **No agent or RAG framework** (LangChain, LlamaIndex and similar). Libraries only for commodity parts. | Frameworks hide what the project exists to teach. | Decided |
-| A-04 | One **provider-neutral message format** in the core; adapters translate. | Providers use different wire formats for tool calls. | Proposed |
+| A-04 | One **provider-neutral message format** in the core; adapters translate. | Providers use different wire formats for tool calls. | Decided (2026-12-25) |
 | A-05 | **Async** core (`asyncio`). | Fits streaming, the terminal UI and provider SDKs. | Proposed |
 | A-06 | Trace every step of every turn from v0. | Evaluation and debugging depend on it. | Decided |
 | A-07 | Few dependencies, each justified, pinned with a lockfile. | Smaller attack surface (a widely used LLM library had malicious releases on PyPI in March 2026) and easier maintenance. | Decided |
