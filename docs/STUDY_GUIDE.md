@@ -113,7 +113,7 @@ Then work out, for each row, which side your neutral format will look like and w
 
 - [ ] I have written the three-format conversation, including the turn with two tool calls.
 - [ ] I can say how each adapter translates each block type in both directions.
-- [ ] I am ready to confirm A-04 (still Proposed) or to propose a change to it.
+- [ ] I can explain why A-04 (one neutral format, confirmed 2026-12-25) is worth the translation work in each adapter.
 
 ---
 
@@ -302,7 +302,7 @@ Keep the printed output. It is the reference for designing `ProviderEvent`.
 
 These block Nayan's steps, so settle them during the study rather than after:
 
-- [ ] Confirm or change **A-04** (one neutral message format) before step 3.
+- [x] Confirm or change **A-04** (one neutral message format) before step 3. Confirmed 2026-12-25.
 - [ ] Confirm or change **A-05** (async core) before step 4.
 - [ ] Decide who writes the **event models** in step 6 (open in [ROADMAP.md](ROADMAP.md)).
 - [ ] Decide who writes the **`Tracer` and `SessionStore` port definitions** (open in [ROADMAP.md](ROADMAP.md)).

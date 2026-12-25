@@ -34,6 +34,17 @@ Entry format:
 **Docs updated:** `DECISIONS.md`, `ARCHITECTURE.md` (§5, new §12), `ROADMAP.md`, `STUDY_GUIDE.md`, `CLAUDE.md`, this file.
 **Follow-ups:** merge this before starting step 3, so that A-11 is in place. In v1, decide how `/strict` can be toggled in the middle of a chat, since strict mode is partly a system prompt and that should not change during a conversation (`ARCHITECTURE.md` §5).
 
+## 2026-12-25 — Neutral message format confirmed
+
+**Version:** v0        **By:** Nayan (decision), Claude Code (recording it)
+
+- Confirmed that the core uses one provider-neutral message format and that each adapter translates to and from it. This unblocks v0 step 3.
+- Replaced the outdated roadmap note about the first CI run: CI passes on `main`.
+
+**Decisions:** A-04 moved from Proposed to Decided.
+**Docs updated:** `DECISIONS.md`, `ROADMAP.md` (v0 progress), `STUDY_GUIDE.md`, this file.
+**Follow-ups:** write the message format (step 3); protect `main` on GitHub; confirm A-05 before step 4.
+
 ## 2026-12-12 — Merging pull requests on request
 
 **Version:** v0        **By:** Nayan (rule), Claude Code (recording it)
