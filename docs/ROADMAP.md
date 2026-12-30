@@ -1,6 +1,6 @@
 # Satchel — Roadmap
 
-> Status: initial plan, written 2026-11-11; v0 progress last updated 2026-11-16; v2 and v3 desktop-interaction scope added 2026-11-24. Durations are rough estimates at about 15 hours a week; there is no deadline.
+> Status: initial plan, written 2026-11-11; v0 progress last updated 2026-11-16; v2 and v3 desktop-interaction scope added 2026-11-24; v3 router and answer cache added 2026-12-30. Durations are rough estimates at about 15 hours a week; there is no deadline.
 > Related docs: [VISION.md](VISION.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md), [PROJECT_LOG.md](PROJECT_LOG.md)
 
 Each version ends with something that works and can be shown. "You write" marks the parts Nayan implements by hand; "Claude Code writes" marks supporting work.
@@ -47,10 +47,10 @@ Update this table whenever a step starts or finishes. Each step is done on its o
 |---|---|---|---|---|
 | 1 | Project setup: uv, ruff, mypy, pytest, CI, package skeleton, boundary test | Claude Code | Done 2026-11-16 | — |
 | 2 | Config loading: XDG paths, `config.toml`, keys from the environment, `satchel config` | Claude Code | Done 2026-11-16 | — |
-| 3 | Neutral message format in `core` (`Message` and its blocks) | Nayan | **Next** | Confirm A-04; leave room for image content (A-09) |
-| 4 | `Provider` port, `ProviderEvent`, `Capabilities` in `core` | Nayan | Not started | Step 3; confirm A-05 (async), since it fixes the port's signature |
+| 3 | Neutral message format in `core` (`Message` and its blocks) | Nayan | **Next** | Confirm A-04; leave room for image content (A-09) and for provider-owned blocks and the message's origin (A-11) |
+| 4 | `Provider` port, `ProviderEvent`, `Capabilities` in `core` | Nayan | Not started | Step 3; confirm A-05 (async), since it fixes the port's signature; report token usage per provider call, including cached tokens (A-10) |
 | 5 | Scripted fake provider for tests | Claude Code | Blocked | Step 4 |
-| 6 | Event models and the core turn function | Nayan | Not started | Step 4 |
+| 6 | Event models and the core turn function | Nayan | Not started | Step 4; pass the provider in for each turn instead of fixing it when the engine is built (A-10) |
 | 7 | Anthropic adapter, then OpenAI-compatible adapter (Groq), with streaming | Nayan | Not started | Step 4; API keys; adds the `anthropic` and `openai` SDKs (S-02) |
 | 8 | Tracing to JSON Lines and sessions in SQLite | Claude Code | Blocked | Steps 3 and 6; confirm S-08 |
 | 9 | Rich + prompt_toolkit REPL, `satchel chat`, building a provider from the settings | Claude Code | Blocked | Steps 6 and 7; confirm S-04 before adding either library |
@@ -153,6 +153,8 @@ Not committed. Pick based on what v2 teaches.
 - Better PDF parsing (optional pymupdf4llm or Docling add-ons).
 - MCP client support, so existing MCP servers become tools.
 - Level-3 desktop interaction, acting inside GUI apps (T-08, O-10), in this order of preference: app-specific APIs and MCP servers (for example Playwright for the browser, which needs MCP client support); the accessibility tree through AT-SPI; screenshots plus a vision model, with input sent to the desktop. Each is a tool behind the existing port; needs image content in tool results (A-09) and the sensitive-read and desktop-input rules (X-08, X-09).
+- Model router (A-10, O-11): simple prompts go to a small, cheap model and complex ones to a large one. A manual `/model` switch first, then rules in code, then a classifier only if evaluation justifies it. Needs the v1.5 and v2 evaluations, to show what routing costs in quality. Nayan writes the routing policy; Claude Code writes the config fields, the `/model` command and tests.
+- Answer cache (A-12, O-12): reuse an answer for exactly the same question against an unchanged knowledge base; similarity matching only as a later experiment. Nayan writes the rules for what may be cached; Claude Code writes the storage and tests.
 - Planning for long multi-step tasks.
 - Sandboxed command execution.
 - A second interface (local API or web) to prove the boundary.
