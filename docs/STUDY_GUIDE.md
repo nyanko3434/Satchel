@@ -81,6 +81,7 @@ Suggested order: 1 → 2 → 3 → 4 → 5 → 6 → 7. Topics 2 and 3 matter mo
 | Tool call | A `tool_use` block with `id`, `name` and `input` (a JSON object) | `tool_calls[]` entries with `id`, `function.name` and `function.arguments` (a JSON **string**) |
 | Tool result | A `tool_result` block, with `tool_use_id`, inside a **user** message | A separate message with `role: "tool"` and `tool_call_id`, one per result |
 | Turn order | Built around alternating user and assistant turns | More permissive |
+| Reasoning | `thinking` blocks with a `signature`, in the content list; send them back unchanged | On Groq, a separate `reasoning` field on the message, for models that reason |
 | Why it stopped | `stop_reason`: `end_turn`, `tool_use`, `max_tokens`, … | `finish_reason`: `stop`, `tool_calls`, `length`, … |
 | Token usage | `input_tokens`, `output_tokens` | `prompt_tokens`, `completion_tokens` |
 
@@ -90,10 +91,12 @@ Then work out, for each row, which side your neutral format will look like and w
 
 - Anthropic, Messages API reference: <https://platform.claude.com/docs/en/api/messages>
 - Anthropic, tool use overview: <https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview>
+- Anthropic, thinking with tool use (which blocks to send back, for A-11): <https://platform.claude.com/docs/en/build-with-claude/thinking/reference/tool-use>
 - OpenAI, Chat Completions reference: <https://developers.openai.com/api/reference/resources/chat>
 - OpenAI, function calling guide: <https://developers.openai.com/api/docs/guides/function-calling>
 - Groq, OpenAI compatibility (and the fields Groq rejects): <https://console.groq.com/docs/openai>
 - Groq, tool use: <https://console.groq.com/docs/tool-use>
+- Groq, reasoning: <https://console.groq.com/docs/reasoning>
 
 **Exercise.** On paper or in a scratch file, write one short conversation in **three** formats: Anthropic JSON, OpenAI JSON, and your own neutral format. The conversation: the user asks a question; the assistant answers with a little text and one tool call; the tool result comes back; the assistant gives a final answer. Then add a second tool call to the same assistant turn and see what changes in each.
 
@@ -104,6 +107,7 @@ Then work out, for each row, which side your neutral format will look like and w
 3. How does each API link a tool result to the call it answers?
 4. Which `stop_reason` and `finish_reason` values should the core treat the same way?
 5. What would your neutral format have to look like for both translations to be lossless?
+6. A conversation starts on Claude and continues on Groq. What happens to Claude's thinking blocks in each request, and how does each adapter know (A-11)?
 
 **Ready when**
 
@@ -238,6 +242,7 @@ Keep the printed output. It is the reference for designing `ProviderEvent`.
 - **Tracing hooks** (A-06). Where in the turn would a `Tracer` be called? Who writes the `Tracer` and `SessionStore` port definitions is still an open question in [ROADMAP.md](ROADMAP.md).
 - **Testability.** What does a scripted fake provider (step 5) need to be able to do so it can drive every path: plain text, an error mid-stream, a stop for `max_tokens`?
 - **v2 ahead.** The agent loop in [ARCHITECTURE.md](ARCHITECTURE.md) §7 calls the provider repeatedly within one turn. Does your v0 design leave room for that without a rewrite?
+- **v3 ahead.** A router (A-10) will choose the model for each turn. Does your turn function receive its provider per turn, or is one fixed when the engine is built?
 
 **Read**
 
