@@ -21,6 +21,19 @@ Entry format:
 
 ---
 
+## 2026-12-30 — Model router and answer cache added to the plan
+
+**Version:** v3 (planning), with effects on v0        **By:** Nayan (idea and decisions), Claude Code (design check, recording it)
+
+- Checked a model router and an answer cache against the design. Neither conflicts with it; both are planned for v3, after the agent and its evaluation.
+- Found a gap that exists without the router too: the planned `Message` had nowhere to keep Claude's signed thinking blocks, which should be sent back unchanged. v0 step 3 now allows for them.
+- Noted what v0 steps 4 and 6 need so the router can be added without a rewrite: token usage per provider call, and a provider passed in for each turn.
+- Documentation only; no code changed.
+
+**Decisions:** A-10, A-11 and A-12 added; O-11 and O-12 opened.
+**Docs updated:** `DECISIONS.md`, `ARCHITECTURE.md` (§5, new §12), `ROADMAP.md`, `STUDY_GUIDE.md`, `CLAUDE.md`, this file.
+**Follow-ups:** merge this before starting step 3, so that A-11 is in place. In v1, decide how `/strict` can be toggled in the middle of a chat, since strict mode is partly a system prompt and that should not change during a conversation (`ARCHITECTURE.md` §5).
+
 ## 2026-12-12 — Merging pull requests on request
 
 **Version:** v0        **By:** Nayan (rule), Claude Code (recording it)
