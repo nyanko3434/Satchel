@@ -1,6 +1,6 @@
 # Satchel — Architecture
 
-> Status: initial design, written 2026-11-11; last updated 2026-11-24. Interfaces shown here are starting sketches, not final signatures, except where a section says the part is built. Expect this document to change as each version is built.
+> Status: initial design, written 2026-11-11; last updated 2026-12-30. Interfaces shown here are starting sketches, not final signatures, except where a section says the part is built. Expect this document to change as each version is built.
 > Related docs: [VISION.md](VISION.md), [ROADMAP.md](ROADMAP.md), [DECISIONS.md](DECISIONS.md), [PROJECT_LOG.md](PROJECT_LOG.md)
 
 ## 1. Goals for the design
@@ -82,7 +82,8 @@ Providers disagree on wire formats. Claude uses content blocks with `tool_use` a
 ```python
 class Message(BaseModel):
     role: Literal["user", "assistant"]
-    blocks: list[TextBlock | ToolCallBlock | ToolResultBlock]
+    blocks: list[TextBlock | ToolCallBlock | ToolResultBlock | ProviderBlock]
+    origin: Origin | None        # provider and model; assistant messages only
 
 class Provider(Protocol):
     name: str
@@ -99,6 +100,13 @@ class Provider(Protocol):
 `Capabilities` matters because models differ. A small local model may not support tool calling reliably, and the core needs to know that instead of failing in confusing ways.
 
 The format leaves room for **image content**, at least inside tool-result blocks, and `Capabilities` will later gain a `vision` flag (A-09). Nothing image-related is built before level-3 desktop interaction (§7), but adding it should not reshape `Message`.
+
+The format also has room for **provider-owned content** (A-11), shown above as `ProviderBlock`; the names are settled in v0 step 3. Current Claude models return signed thinking blocks that should be sent back exactly as received. The core stores such a block without looking inside it, the adapter for the provider that made it sends it back unchanged, and other adapters skip it. `origin` is what lets an adapter tell the difference.
+
+Two things follow for whatever builds a request:
+
+- **History is append-only.** Earlier messages are never edited or removed.
+- **The system prompt and tool list should stay the same for a whole conversation.** Changing them, or an earlier message, can make Claude reject the thinking blocks that came after, and it discards the provider's prompt cache. Anything that varies from turn to turn, such as retrieved passages, belongs in the newest message.
 
 Planned adapters: Anthropic (Claude) and OpenAI-compatible (Groq first; the same adapter should later cover OpenAI, Ollama and other compatible servers by changing the base URL).
 
@@ -375,3 +383,36 @@ satchel/
 - **Tooling.** Python 3.12+ (developed on 3.14; CI tests both), uv, ruff, mypy (strict), pytest.
 - **Boundary check.** `tests/test_architecture.py` fails if anything under `core/` imports an adapter package or the interface.
 - **Distribution.** Installable with `uv tool install` or `pipx`. MIT licence. Linux first.
+
+## 12. Model routing and answer cache (planned for v3)
+
+Nothing here is built. It is written down now because it affects the message format (§5) and the turn function.
+
+### Router (A-10)
+
+```
+user input → router picks a provider entry → the turn runs on it, tool loop included → next turn
+```
+
+- **It picks the model and nothing else.** Tools, permissions and knowledge bases are decided as they are without a router.
+- **It picks once per turn.** Every provider call in a tool loop goes to the same model. For this, the core's turn function receives its provider for each turn; the engine does not fix one when it is built.
+- **It weighs history length.** Provider prompt caches are per model, so the first call after a switch re-reads the whole conversation uncached. In a long conversation that can cost more than the cheaper model saves.
+- **It respects `Capabilities`.** A model that cannot call tools, or whose context window is too small for the history, is not a candidate.
+- **It is explicit about where data goes.** The entries it may use are listed in config, and it never moves silently from a local to a hosted model.
+- **It is traced and can be switched off.** A trace records the model used, the reason, and token usage per provider call, including cached tokens. Evaluation can pin one model, and compares quality and cost per route.
+
+How it judges complexity is open (O-11).
+
+### Answer cache (A-12)
+
+The cache is looked up after the router has chosen, because the model is part of the key.
+
+| Aspect | Rule |
+|---|---|
+| Match | Exact question only. Matching similar questions is a later experiment (O-12). |
+| Key | Question, knowledge base and index version, strict mode, model, prompt version |
+| Never cached | Turns that called a tool; questions that depend on earlier turns |
+| Interface | A reused answer is labelled as such and can be bypassed |
+| Evaluation | Off, so that results measure the model and not the cache |
+
+This is separate from the providers' own **prompt caching**, which makes repeated input cheaper but still generates a fresh answer. Prompt caching belongs in the provider adapters and does not depend on the router.
