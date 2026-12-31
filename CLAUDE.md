@@ -61,6 +61,7 @@ uv sync                                   # install from the lockfile
 uv run satchel --version                  # run the CLI
 uv run satchel config                     # show loaded settings and file locations
 uv run satchel --config PATH config       # same, for a config file other than the XDG one
+uv run --env-file .env satchel config     # same, with the API keys from .env loaded
 uv run pytest                             # all tests
 uv run pytest tests/test_cli.py           # one file
 uv run pytest tests/test_cli.py::test_chat_is_a_stub_for_now   # one test
@@ -93,7 +94,7 @@ Runtime data follows XDG: config and recipes in `~/.config/satchel/`, knowledge 
 
 **Config (built).** `config.toml` holds named provider entries, each with a `type` (`anthropic` or `openai_compat`), a `model`, and optionally `base_url` and `api_key_env`; top-level `provider` selects the active one (schema in `ARCHITECTURE.md` §9). Things to preserve when touching it:
 
-- `Settings` never holds a key, only the name of the environment variable. Keys are read on demand with `read_api_key()`.
+- `Settings` never holds a key, only the name of the environment variable. Keys are read on demand with `read_api_key()`. Satchel never loads `.env` itself; in development `uv run --env-file .env` does (`.env.example` lists the variables). Never print, read out or commit the contents of `.env`.
 - The `config` package imports nothing else from `satchel` (enforced by `tests/test_architecture.py`). The CLI is the composition root: it loads settings and passes them inward.
 - Functions take `env` and `home` as parameters instead of reading `os.environ` or `Path.home()` themselves; only `cli.main()` supplies the real ones. Tests pass fakes and never touch the real home directory.
 - User-facing config problems are raised as `ConfigError` with a complete message; the CLI prints it and exits with code 2.

@@ -29,7 +29,7 @@ Which v0 step each topic unlocks (the steps are in the "v0 progress" table in [R
 
 Suggested order: 1 → 2 → 3 → 4 → 5 → 6 → 7. Topics 2 and 3 matter most; they are what v0 is meant to teach ("how provider APIs differ, how streaming works"). At about 15 hours a week, topics 1–3 take roughly a week.
 
-**Running exercises without touching the project.** `uv run --with <package> script.py` runs a script with a package available in a temporary environment, so the SDKs can be tried before step 7 adds them. `curl -N` shows a raw stream with no SDK in between. Keep API keys in environment variables, as Satchel does.
+**Running exercises without touching the project.** `uv run --with <package> script.py` runs a script with a package available in a temporary environment, so the SDKs can be tried before step 7 adds them. `curl -N` shows a raw stream with no SDK in between. Keep API keys in the repository's `.env` (copy `.env.example`; git ignores it). `uv run --env-file <path to .env> ...` loads them for one command, and `set -a; source <path to .env>; set +a` loads them into the current terminal for `curl`. Avoid exporting `ANTHROPIC_API_KEY` in `~/.bashrc`: other tools read it too, including Claude Code, which may then bill the key instead of a subscription.
 
 ---
 
@@ -63,8 +63,8 @@ Suggested order: 1 → 2 → 3 → 4 → 5 → 6 → 7. Topics 2 and 3 matter mo
 
 **Ready when**
 
-- [ ] I can write a discriminated union of two models, round-trip it through JSON, and pass `mypy --strict`.
-- [ ] I can explain how my message format will hold an image in a tool result later without changing its shape (A-09).
+- [x] I can write a discriminated union of two models, round-trip it through JSON, and pass `mypy --strict`.
+- [x] I can explain how my message format will hold an image in a tool result later without changing its shape (A-09).
 
 ---
 
@@ -111,7 +111,7 @@ Then work out, for each row, which side your neutral format will look like and w
 
 **Ready when**
 
-- [ ] I have written the three-format conversation, including the turn with two tool calls.
+- [x] I have written the three-format conversation, including the turn with two tool calls.
 - [ ] I can say how each adapter translates each block type in both directions.
 - [ ] I can explain why A-04 (one neutral format, confirmed 2026-12-25) is worth the translation work in each adapter.
 
