@@ -21,6 +21,18 @@ Entry format:
 
 ---
 
+## 2026-12-31 — `.env` for development keys; docs prepared for step 4
+
+**Version:** v0        **By:** Nayan (request), Claude Code
+
+- Added `.env.example` with the two API key variables. `uv run --env-file .env` loads the real `.env`, so Satchel needs no code change and no new dependency; it still reads keys only from the environment.
+- Marked the study guide items finished with step 3 and noted where to continue: topic 3, or topic 4 without the keys.
+- Deleted the merged branches `v0/docs-sync` and `v3/model-router-plan`.
+
+**Decisions:** none.
+**Docs updated:** `README.md`, `ARCHITECTURE.md` (§9), `CLAUDE.md`, `STUDY_GUIDE.md`, `ROADMAP.md`, this file.
+**Follow-ups:** get the API keys; study topics 3–5; confirm A-05; then write the `Provider` port (step 4).
+
 ## 2026-12-31 — Neutral message format written
 
 **Version:** v0        **By:** both (Nayan: design and models; Claude Code: tests and docs)

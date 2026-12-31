@@ -48,7 +48,7 @@ Update this table whenever a step starts or finishes. Each step is done on its o
 | 1 | Project setup: uv, ruff, mypy, pytest, CI, package skeleton, boundary test | Claude Code | Done 2026-11-16 | — |
 | 2 | Config loading: XDG paths, `config.toml`, keys from the environment, `satchel config` | Claude Code | Done 2026-11-16 | — |
 | 3 | Neutral message format in `core` (`Message` and its blocks) | Nayan (tests: Claude Code) | Done 2026-12-31 | — |
-| 4 | `Provider` port, `ProviderEvent`, `Capabilities` in `core` | Nayan | **Next** | Confirm A-05 (async), since it fixes the port's signature; report token usage per provider call, including cached tokens (A-10) |
+| 4 | `Provider` port, `ProviderEvent`, `Capabilities` in `core` | Nayan | **Next** | Study guide topics 3–5 (topic 3's exercise needs the API keys); confirm A-05 (async), since it fixes the port's signature; report token usage per provider call, including cached tokens (A-10) |
 | 5 | Scripted fake provider for tests | Claude Code | Blocked | Step 4 |
 | 6 | Event models and the core turn function | Nayan | Not started | Step 4; pass the provider in for each turn instead of fixing it when the engine is built (A-10) |
 | 7 | Anthropic adapter, then OpenAI-compatible adapter (Groq), with streaming | Nayan | Not started | Step 4; API keys; adds the `anthropic` and `openai` SDKs (S-02) |
@@ -170,5 +170,5 @@ Not committed. Pick based on what v2 teaches.
 - [ ] Choose a fallback PyPI distribution name. Not needed until publishing (v3).
 - [x] Create the repository and copy these documents into `docs/`.
 - [x] Write a `CLAUDE.md` for Claude Code that points to these documents and states the "who writes what" split.
-- [ ] Get API keys for Claude and Groq.
-- [ ] Work through the v0 topics in [STUDY_GUIDE.md](STUDY_GUIDE.md) before steps 3, 4, 6 and 7.
+- [ ] Get API keys for Claude and Groq, and put them in `.env` (copy `.env.example`).
+- [ ] Work through the v0 topics in [STUDY_GUIDE.md](STUDY_GUIDE.md) before steps 3, 4, 6 and 7. Topics 1 and 2 done 2026-12-31; next is topic 3, or topic 4 if the keys are not there yet.
