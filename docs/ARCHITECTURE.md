@@ -322,7 +322,7 @@ Following the XDG conventions on Linux:
 | Traces | `~/.local/state/satchel/traces/` |
 | Downloaded embedding models | `~/.cache/satchel/` |
 
-API keys are read from environment variables, not written to config files.
+API keys are read from environment variables, not written to config files. Satchel does not load a `.env` file: it is meant to be run from any directory, and a `.env` found there belongs to some other project. During development, `uv run --env-file .env` puts the keys from the repository's `.env` (see `.env.example`) into the environment before Satchel starts.
 
 The `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_STATE_HOME` and `XDG_CACHE_HOME` variables are honoured. `satchel --config PATH` uses a different config file, and `satchel config` shows what was loaded and where Satchel keeps its files.
 

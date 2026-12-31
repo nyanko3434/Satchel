@@ -61,6 +61,13 @@ api_key_env = "GROQ_API_KEY"
 
 API keys are never written to the config file. `api_key_env` is the name of the environment variable that holds the key. Nothing uses these settings to call a model yet.
 
+For development, keys can be kept in a `.env` file in the repository, which git ignores. Satchel does not read that file itself; `uv` loads it for the command it runs:
+
+```bash
+cp .env.example .env && chmod 600 .env   # then fill in the keys
+uv run --env-file .env satchel config    # shows each configured key as set or not set
+```
+
 ## Documentation
 
 - [VISION.md](docs/VISION.md): what Satchel is and why it exists
