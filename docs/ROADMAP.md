@@ -1,6 +1,6 @@
 # Satchel — Roadmap
 
-> Status: initial plan, written 2026-11-11; v0 progress last updated 2026-12-25; v2 and v3 desktop-interaction scope added 2026-11-24; v3 router and answer cache added 2026-12-30. Durations are rough estimates at about 15 hours a week; there is no deadline.
+> Status: initial plan, written 2026-11-11; v0 progress last updated 2026-12-31; v2 and v3 desktop-interaction scope added 2026-11-24; v3 router and answer cache added 2026-12-30. Durations are rough estimates at about 15 hours a week; there is no deadline.
 > Related docs: [VISION.md](VISION.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md), [PROJECT_LOG.md](PROJECT_LOG.md)
 
 Each version ends with something that works and can be shown. "You write" marks the parts Nayan implements by hand; "Claude Code writes" marks supporting work.
@@ -47,8 +47,8 @@ Update this table whenever a step starts or finishes. Each step is done on its o
 |---|---|---|---|---|
 | 1 | Project setup: uv, ruff, mypy, pytest, CI, package skeleton, boundary test | Claude Code | Done 2026-11-16 | — |
 | 2 | Config loading: XDG paths, `config.toml`, keys from the environment, `satchel config` | Claude Code | Done 2026-11-16 | — |
-| 3 | Neutral message format in `core` (`Message` and its blocks) | Nayan | **Next** | Leave room for image content (A-09) and for provider-owned blocks and the message's origin (A-11) |
-| 4 | `Provider` port, `ProviderEvent`, `Capabilities` in `core` | Nayan | Not started | Step 3; confirm A-05 (async), since it fixes the port's signature; report token usage per provider call, including cached tokens (A-10) |
+| 3 | Neutral message format in `core` (`Message` and its blocks) | Nayan (tests: Claude Code) | Done 2026-12-31 | — |
+| 4 | `Provider` port, `ProviderEvent`, `Capabilities` in `core` | Nayan | **Next** | Confirm A-05 (async), since it fixes the port's signature; report token usage per provider call, including cached tokens (A-10) |
 | 5 | Scripted fake provider for tests | Claude Code | Blocked | Step 4 |
 | 6 | Event models and the core turn function | Nayan | Not started | Step 4; pass the provider in for each turn instead of fixing it when the engine is built (A-10) |
 | 7 | Anthropic adapter, then OpenAI-compatible adapter (Groq), with streaming | Nayan | Not started | Step 4; API keys; adds the `anthropic` and `openai` SDKs (S-02) |
@@ -60,6 +60,7 @@ Questions to settle along the way:
 
 - **Who writes the event models (step 6)?** The scope above lists the event protocol but assigns it to nobody. They live in `core`.
 - **Who writes the `Tracer` and `SessionStore` port definitions (step 8)?** Under A-08 they live in `core`; the implementations in `tracing` and `storage` are Claude Code's.
+- **What does an author's `provider` hold (steps 4 and 7)?** Either the name of the config entry (`groq`) or the adapter type (`openai_compat`). It decides which adapter may send a provider-owned block back (A-11).
 - **S-12** (`argparse` for the command line) is still marked Proposed although the CLI is built on it. Confirm it or replace it.
 - `main` is not protected on GitHub. CI passes, but nothing enforces it yet; consider requiring a pull request and a passing run.
 
