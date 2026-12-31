@@ -21,6 +21,18 @@ Entry format:
 
 ---
 
+## 2026-12-31 — Neutral message format written
+
+**Version:** v0        **By:** both (Nayan: design and models; Claude Code: tests and docs)
+
+- Nayan worked through study guide topics 1 and 2, drafted one conversation in the Anthropic, OpenAI-compatible and neutral formats, and wrote the models in `src/satchel/core/messages.py`: `Message`, `Author` and the text, tool-call, tool-result and provider-owned blocks.
+- Validators make sure a tool call has either parsed arguments or the unparsed text, and that assistant messages, and only those, have an author.
+- Added `tests/test_messages.py`. 76 tests in total.
+
+**Decisions:** A-13 added.
+**Docs updated:** `DECISIONS.md`, `ARCHITECTURE.md` (§5, §10), `ROADMAP.md` (v0 progress), `CLAUDE.md`, `README.md`, this file.
+**Follow-ups:** confirm A-05 and study topics 3–5 before step 4; get the API keys; decide what an author's `provider` holds. `Message` does not check which blocks each role may hold.
+
 ## 2026-12-30 — Model router and answer cache added to the plan
 
 **Version:** v3 (planning), with effects on v0        **By:** Nayan (idea and decisions), Claude Code (design check, recording it)

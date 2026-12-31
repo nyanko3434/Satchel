@@ -6,9 +6,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Satchel is a terminal assistant that answers from user-controlled knowledge bases (RAG) and carries out tasks on the user's machine with approval (tool-calling agent). It is a learning and portfolio project, built in versions: v0 skeleton → v1 RAG → v1.5 RAG evaluation → v2 agent → v3 extensions.
 
-**Current state: early v0.** Tooling, CI, config loading (`src/satchel/config/`) and a thin CLI (`src/satchel/interface/cli.py`) exist. `core`, `providers`, `tracing` and `storage` are still empty packages. Almost everything in `docs/` describes the intended design, not existing code. Check what actually exists before assuming a module is there.
+**Current state: early v0.** Tooling, CI, config loading (`src/satchel/config/`), the message format (`src/satchel/core/messages.py`) and a thin CLI (`src/satchel/interface/cli.py`) exist. `providers`, `tracing` and `storage` are still empty packages. Almost everything in `docs/` describes the intended design, not existing code. Check what actually exists before assuming a module is there.
 
-**What is next:** the "v0 progress" table in `docs/ROADMAP.md` lists every v0 step with its owner, status and prerequisites. Read it at the start of a session and update it when a step starts or finishes. The next steps (message format, `Provider` port) are Nayan's.
+**What is next:** the "v0 progress" table in `docs/ROADMAP.md` lists every v0 step with its owner, status and prerequisites. Read it at the start of a session and update it when a step starts or finishes. The next step (the `Provider` port) is Nayan's.
 
 The design docs are the source of truth and should be read before non-trivial work:
 
@@ -50,7 +50,7 @@ Do not implement a "Nayan writes" part unless explicitly asked to. For those par
 
 The uv project is at the repo root (`pyproject.toml`, `uv.lock`, `src/satchel/`, `tests/`), with the design docs in `docs/` and the virtualenv in `.venv/`.
 
-Packages under `src/satchel/` that exist so far: `config` (settings, XDG paths, loader) and `interface` (`cli.py`) have code; `core`, `providers`, `tracing` and `storage` are empty apart from a docstring. `kb`, `tools`, `permissions` and `eval` are created in their own versions, not before.
+Packages under `src/satchel/` that exist so far: `config` (settings, XDG paths, loader), `core` (`messages.py`) and `interface` (`cli.py`) have code; `providers`, `tracing` and `storage` are empty apart from a docstring. `kb`, `tools`, `permissions` and `eval` are created in their own versions, not before.
 
 ## Commands
 
@@ -81,7 +81,7 @@ ruff skips Markdown files on purpose: the code blocks in the design docs are ske
 Ports and adapters. The core defines ports as Python `Protocol` classes; adapters implement them. **Dependencies point inward: adapters and interfaces import the core, and the core never imports an adapter.** The `Protocol` classes are defined inside `core`, and `providers`, `storage` and `tracing` hold only implementations (A-08).
 
 - **Core ↔ interface boundary.** The interface never calls a model or a tool. It sends user input to the core and consumes a stream of events (`TextDelta`, `SourcesFound`, `ToolCallRequested`, `PermissionRequired`, `ToolStarted`/`ToolFinished`, `TerminalHandoff`, `TurnCompleted`, `ErrorRaised`), answering `PermissionRequired` with a `PermissionDecision`. Events are plain Pydantic data so a different front end can replace the terminal UI.
-- **One provider-neutral message format.** The core uses a single `Message` type with text, tool-call and tool-result blocks. Each provider adapter (Anthropic; OpenAI-compatible, Groq first) translates both ways, using the official SDKs behind the `Provider` port. Adapters expose `Capabilities` so the core can handle models that lack reliable tool calling. The format has room for opaque provider-owned blocks such as Claude's signed thinking, and history is append-only (A-11).
+- **One provider-neutral message format.** The core uses a single `Message` type (built, A-13) with the roles `user`, `assistant` and `tool`, and text, tool-call, tool-result and provider-owned blocks. Each provider adapter (Anthropic; OpenAI-compatible, Groq first) translates both ways, using the official SDKs behind the `Provider` port. Adapters expose `Capabilities` so the core can handle models that lack reliable tool calling. The format has room for opaque provider-owned blocks such as Claude's signed thinking, and history is append-only (A-11).
 - **Knowledge base.** `parse → chunk → embed → store` on ingest, `embed → search → top-k` on retrieve, behind the `DocumentParser`, `Embedder` and `VectorStore` ports. Each KB is a self-contained folder: `sources/` is the source of truth and `index/` is derived and rebuildable. `kb.toml` records the embedding model so a mismatch triggers a re-index instead of wrong results. The CLI (`satchel kb ...`) and in-chat `/kb` commands call the same `kb` module.
 - **Agent loop (v2).** The model only produces a tool name and arguments. Satchel's code validates against the tool's Pydantic schema, consults the permission policy, executes, and feeds results (including failures and denials) back as tool-result blocks, up to a step limit. Intent routing is done by tool calling, not a separate classifier (T-01).
 - **Model router and answer cache (v3, planned).** The router picks a provider entry once per turn and nothing else; the cache reuses answers on an exact match only (A-10, A-12, `ARCHITECTURE.md` §12).

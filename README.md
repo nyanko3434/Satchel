@@ -6,7 +6,7 @@ The name: a satchel carries what you need. Here that means your knowledge and yo
 
 ## Status
 
-Early development, working towards v0. **There is nothing to use yet.** The project setup and config loading are done; the chat itself is not. Progress is tracked in the [roadmap](docs/ROADMAP.md).
+Early development, working towards v0. **There is nothing to use yet.** The project setup, config loading and internal message format are done; the chat itself is not. Progress is tracked in the [roadmap](docs/ROADMAP.md).
 
 | Version | Theme | State |
 |---|---|---|

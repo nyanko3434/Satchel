@@ -1,6 +1,6 @@
 # Satchel — Architecture
 
-> Status: initial design, written 2026-11-11; last updated 2026-12-30. Interfaces shown here are starting sketches, not final signatures, except where a section says the part is built. Expect this document to change as each version is built.
+> Status: initial design, written 2026-11-11; last updated 2026-12-31. Interfaces shown here are starting sketches, not final signatures, except where a section says the part is built. Expect this document to change as each version is built.
 > Related docs: [VISION.md](VISION.md), [ROADMAP.md](ROADMAP.md), [DECISIONS.md](DECISIONS.md), [PROJECT_LOG.md](PROJECT_LOG.md)
 
 ## 1. Goals for the design
@@ -79,12 +79,29 @@ The interface answers `PermissionRequired` with a `PermissionDecision`. Events a
 
 Providers disagree on wire formats. Claude uses content blocks with `tool_use` and `tool_result`; OpenAI-compatible APIs use `tool_calls` and a `tool` role. The core uses one neutral format, and each adapter translates in both directions.
 
-```python
-class Message(BaseModel):
-    role: Literal["user", "assistant"]
-    blocks: list[TextBlock | ToolCallBlock | ToolResultBlock | ProviderBlock]
-    origin: Origin | None        # provider and model; assistant messages only
+The message models are built, in `src/satchel/core/messages.py` (A-13). All of them reject unknown fields and are frozen:
 
+```python
+class Message:
+    role: Literal["user", "assistant", "tool"]
+    content: list[Block]         # in the order they arrived
+    author: Author | None        # provider and model; assistant messages only
+
+Block = TextBlock | ToolCallBlock | ToolResultBlock | ProviderBlock   # told apart by `type`
+```
+
+| Block | Holds |
+|---|---|
+| `TextBlock` | Text |
+| `ToolCallBlock` | The call's id, the tool's name, and either the parsed `arguments` or, if they were not valid JSON, the text as `raw_arguments` |
+| `ToolResultBlock` | The id of the call it answers, a list of content parts (only text for now), and `is_error` |
+| `ProviderBlock` | Data that only the author's provider understands |
+
+Tool results have their own `tool` role. The Anthropic adapter sends such a message as a `user` message, and the OpenAI-compatible adapter splits it into one `tool` message per result. A call with `raw_arguments` is never run; the model gets a failed result and can correct itself (T-05). The system prompt, stop reason and token usage are not part of `Message`: the first is passed separately, and the others describe a provider call.
+
+The `Provider` port is still a sketch:
+
+```python
 class Provider(Protocol):
     name: str
     capabilities: Capabilities   # tool calling, streaming, context window
@@ -101,7 +118,7 @@ class Provider(Protocol):
 
 The format leaves room for **image content**, at least inside tool-result blocks, and `Capabilities` will later gain a `vision` flag (A-09). Nothing image-related is built before level-3 desktop interaction (§7), but adding it should not reshape `Message`.
 
-The format also has room for **provider-owned content** (A-11), shown above as `ProviderBlock`; the names are settled in v0 step 3. Current Claude models return signed thinking blocks that should be sent back exactly as received. The core stores such a block without looking inside it, the adapter for the provider that made it sends it back unchanged, and other adapters skip it. `origin` is what lets an adapter tell the difference.
+The format also has room for **provider-owned content** (A-11), in `ProviderBlock`. Current Claude models return signed thinking blocks that should be sent back exactly as received. The core stores such a block without looking inside it, the adapter for the provider that made it sends it back unchanged, and other adapters skip it. The message's `author` is what lets an adapter tell the difference.
 
 Two things follow for whatever builds a request:
 
@@ -353,7 +370,7 @@ More settings are added when a feature needs them.
 
 ## 10. Proposed package layout
 
-The top level below is the repository root. As of 2026-11-16, `config` is built and `interface` has the command-line entry point; `core`, `providers`, `tracing` and `storage` exist as empty packages; the rest are created in their version. Ports are defined in `core` (A-08). Progress is tracked in [ROADMAP.md](ROADMAP.md).
+The top level below is the repository root. As of 2026-12-31, `config` is built, `core` has the message format and `interface` has the command-line entry point; `providers`, `tracing` and `storage` exist as empty packages; the rest are created in their version. Ports are defined in `core` (A-08). Progress is tracked in [ROADMAP.md](ROADMAP.md).
 
 ```
 satchel/
